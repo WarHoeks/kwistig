@@ -102,6 +102,7 @@ function common(s: GameState, run: readonly RunItem[], now: number): CommonView 
     sequence: ir?.seq ?? null,
     spotlight: ir?.step === "revealed" ? (ir.spotlight ?? null) : null,
     buzz: ir?.buzz ?? null,
+    first: ir?.first && ir.step !== "answering" ? { teamId: ir.first.teamId, value: ir.answers[ir.first.teamId]?.value ?? null } : null,
     standings: s.standings ?? null,
   };
 }

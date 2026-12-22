@@ -234,6 +234,7 @@ function Result({ view }: { view: TeamView }) {
           {verdict === "correct" ? t("play.correct") : verdict === "half" ? t("play.half") : verdict === "wrong" ? t("play.wrong") : t("play.noAnswerGiven")}
         </p>
         {r && r.points > 0 && <p className="mt-2 text-2xl font-bold">{t("play.pointsEarned", { points: formatScore(r.points, i18n.language) })}</p>}
+        {r && r.points < 0 && <p className="mt-2 text-2xl font-bold">{t("play.pointsLost", { points: formatScore(-r.points, i18n.language) })}</p>}
       </div>
       {view.item?.kind === "question" && view.item.answerType === "rapid_sequence" && typeof view.reveal?.correct === "string" ? (
         <p className="text-lg" data-testid="play-sequence-score">

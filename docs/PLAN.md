@@ -221,9 +221,10 @@ A quiz is a list of rounds, and each round is an ordered list of items. An item 
 | --- | --- | --- |
 | `multiple_choice` | 2 to 6 big buttons (A–F) | Automatic |
 | `true_false` | Two buttons, Waar / Niet waar | Automatic |
+| `multiple_choice` / `true_false` with `firstAnswer: true` | The same buttons; one tap answers for the team | The first tap from any team closes the question for everyone; only that team scores. `wrongPenalty` subtracts points for a wrong answer |
 | `open` | Text field | Auto-suggested by matching against a list of accepted answers (case- and accent-insensitive, small typos allowed); host confirms or overrides each one |
 | `number` | Number field | Closest team wins the points, or every team within a set tolerance scores |
-| `buzzer` | One big BUZZ button | Game-show style: the first team to press is shown on the TV with a sound, answers out loud, and the host marks it right or wrong. Wrong reopens the buzzer for the other teams |
+| `buzzer` | One big BUZZ button | Game-show style: the first team to press is shown on the TV with a sound, answers out loud, and the host marks it right or wrong. Wrong reopens the buzzer for the other teams and resumes the paused timer, unless `secondChance: false` ends the question. `wrongPenalty` subtracts points for a wrong answer |
 | `rapid_sequence` (flitsreeks) | One big button with a custom label, such as WINNAAR! | Per image: pressed while it was on screen counts as yes, not pressed as no. Points per correct image, optional speed bonus (see Flitsreeks) |
 
 Every question has `points` (default 1), an optional `timeLimitSec`, optional `hostNotes` (host phone only) and an optional `explanation` shown on the TV at reveal.

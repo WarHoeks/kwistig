@@ -77,11 +77,14 @@ export interface ItemRun {
   spotlight?: number | null;
   /** Buzzer: who pressed first and who's out. */
   buzz?: BuzzState;
+  /** First-answer question: the team whose tap closed it. */
+  first?: { teamId: number; at: number } | null;
 }
 
 /**
  * A buzzer round: the first press (by server receive time) gets the turn; a wrong
- * answer locks that team out and reopens the buzzer for the others.
+ * answer locks that team out and reopens the buzzer for the others (unless the
+ * question has `secondChance: false`, which ends it).
  */
 export interface BuzzState {
   /** The team whose turn it is, or null while the buzzer is open. */
@@ -90,6 +93,11 @@ export interface BuzzState {
   at: number | null;
   /** Teams that answered wrong and can't buzz again. */
   lockedOut: number[];
+  /**
+   * The question timer, paused while a team answers: its remaining time resumes
+   * if the buzzer reopens, and the image reveal effect holds where it was.
+   */
+  paused?: { remainingMs: number; durationMs: number } | null;
 }
 
 /**
@@ -202,6 +210,10 @@ export type PublicItem =
       points: number;
       timeLimitSec?: number;
       media?: PublicMedia;
+      /** Multiple choice / true-false: the first team to answer closes the question. */
+      firstAnswer?: boolean;
+      /** Points a wrong answer costs, when the question has a penalty. */
+      wrongPenalty?: number;
       /** Flitsreeks only: the images in order (no yes/no; captions only when the quiz shows them during play). */
       sequence?: { images: string[]; captions?: (LocalizedText | null)[]; secondsPerImage: number; buttonLabel: LocalizedText };
     };
@@ -252,6 +264,8 @@ export interface CommonView {
   spotlight: number | null;
   /** Buzzer question: who has the turn and who's out. */
   buzz: BuzzState | null;
+  /** First-answer question, once closed: the team that answered first and what it picked. */
+  first: { teamId: number; value: AnswerValue | null } | null;
   /** Standings after the last reveal (frames, cracks, effects). */
   standings: StandingsView | null;
 }

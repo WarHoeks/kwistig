@@ -62,6 +62,7 @@
     "defaultPinWarning": "De pincode is nog “change-me”. Iedereen op je wifi kan dan quizmaster worden. Zet HOST_PIN in docker-compose.yml."
   },
   "editor": {
+    "firstAnswer": "Eerste antwoord telt: het eerste team dat een antwoord tikt sluit de vraag voor iedereen, en alleen dat team scoort",
     "quizTitle": "Titel",
     "description": "Omschrijving",
     "quizLanguage": "Quiztaal",
@@ -187,6 +188,8 @@
     "secondsPerImage": "Seconden per afbeelding",
     "pointsPerImage": "Punten per goede afbeelding",
     "wrongPressPenalty": "Aftrek bij foute druk",
+    "wrongPenalty": "Aftrek bij een fout antwoord",
+    "oneChance": "Eén kans: het eerste team dat buzzt antwoordt, en een fout antwoord beëindigt de vraag",
     "speedBonus": "Snelheidsbonus (tot 1 punt in de eerste seconde)",
     "showCaptions": "Toon de bijschriften bij de afbeeldingen tijdens de ronde (anders alleen bij de onthulling)",
     "sequenceImages": "Afbeeldingen ({{count}}, 5 tot 20)",
@@ -233,6 +236,9 @@
     }
   },
   "tv": {
+    "answeredFirst": "Antwoordde als eerste",
+    "firstAnswerCounts": "Eerste antwoord telt!",
+    "wrongCosts": "Fout: −{{points}}",
     "connecting": "Verbinding maken…",
     "reconnecting": "Verbinding herstellen…",
     "idleTitle": "Wacht op de quizmaster",
@@ -318,6 +324,11 @@
     "noTeams": "Er zijn nog geen teams. Maak er een!"
   },
   "play": {
+    "firstAnswerHint": "Eerste antwoord telt! Eén tik is het antwoord van jullie team en sluit de vraag voor iedereen.",
+    "wrongCosts": "Een fout antwoord kost {{points}} punt(en).",
+    "otherAnsweredFirst": "{{team}} antwoordde als eerste.",
+    "youAnsweredFirst": "Jullie antwoordden als eerste!",
+    "pointsLost": "−{{points}} punten",
     "noToken": "Je doet nog niet mee. Scan de QR-code op de tv.",
     "removed": "Deze telefoon is uit het team gehaald.",
     "sessionEnded": "Deze quiz is afgelopen. Bedankt voor het meespelen!",
@@ -497,6 +508,8 @@
     "buzzedFirst": "Als eerste gedrukt",
     "waitingForBuzz": "Wacht op een buzz…",
     "buzzOut": "Af: {{teams}}",
+    "buzzWrongCosts": "Fout kost {{points}} punt(en).",
+    "buzzOneChance": "Eén kans: fout beëindigt de vraag.",
     "buzzed": "gebuzzt"
   },
   "settings": {

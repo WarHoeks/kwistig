@@ -8,9 +8,10 @@ A self-hosted living-room pub quiz: Connect your laptop to a screen through HDMI
 
 - 🔤 **Multiple choice:** two to six options, shown on the TV with a letter and a colour.
 - ✅ **True or false.**
+- 🏁 **First answer counts:** a multiple choice or true/false question can be a race. The first team to tap an answer closes it for everyone; only that team scores, and a wrong answer can cost points. With a blurred image, teams gamble on answering early.
 - ✍️ **Open question:** teams type an answer. Small typos, capitals and accents don't matter, and you can list several accepted answers.
 - 🔢 **Number:** closest team wins, or every answer within a margin you set (for example 1989 ± 1).
-- 🔔 **Buzzer:** the first team to press gets the turn and says the answer out loud. You mark it right or wrong from your phone; a wrong team is out and the buzzer opens again for the others.
+- 🔔 **Buzzer:** the first team to press gets the turn and says the answer out loud. You mark it right or wrong from your phone; a wrong team is out and the buzzer opens again for the others. Optionally a wrong answer costs points, or ends the question with no second chance. The image of a buzzer question stops unblurring the moment a team buzzes.
 - ⚡ **Flitsreeks:** a series of images flashes by on the TV and teams press a button (with your own label, like *WINNAAR!*) when an image matches. Faster presses can earn a bonus and wrong presses can cost points.
 
 ### Media

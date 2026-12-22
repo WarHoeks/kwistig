@@ -413,73 +413,79 @@ function AnswerFields({
   switch (q.answerType) {
     case "multiple_choice":
       return (
-        <fieldset className="space-y-2">
-          <legend className="label">{t("editor.options")}</legend>
-          {q.options.map((opt, i) => (
-            <div key={i} className="flex items-start gap-2">
-              <label className="mt-2 flex items-center gap-1.5 text-sm font-bold text-ink-200" title={t("editor.correctOption")}>
-                <input
-                  type="radio"
-                  name={groupName}
-                  className="accent-amber-400"
-                  checked={q.correct === i}
-                  onChange={() => edit((d) => d.answerType === "multiple_choice" && (d.correct = i))}
-                />
-                {String.fromCharCode(65 + i)}
-              </label>
-              <div className="flex-1">
-                <LocalizedInput
-                  label=""
-                  value={opt}
-                  quizLang={quizLang}
-                  onChange={(v) => edit((d) => d.answerType === "multiple_choice" && (d.options[i] = v ?? ""))}
-                />
+        <div className="space-y-4">
+          <fieldset className="space-y-2">
+            <legend className="label">{t("editor.options")}</legend>
+            {q.options.map((opt, i) => (
+              <div key={i} className="flex items-start gap-2">
+                <label className="mt-2 flex items-center gap-1.5 text-sm font-bold text-ink-200" title={t("editor.correctOption")}>
+                  <input
+                    type="radio"
+                    name={groupName}
+                    className="accent-amber-400"
+                    checked={q.correct === i}
+                    onChange={() => edit((d) => d.answerType === "multiple_choice" && (d.correct = i))}
+                  />
+                  {String.fromCharCode(65 + i)}
+                </label>
+                <div className="flex-1">
+                  <LocalizedInput
+                    label=""
+                    value={opt}
+                    quizLang={quizLang}
+                    onChange={(v) => edit((d) => d.answerType === "multiple_choice" && (d.options[i] = v ?? ""))}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="btn-danger btn-sm mt-1"
+                  disabled={q.options.length <= 2}
+                  aria-label={t("common.delete")}
+                  onClick={() =>
+                    edit((d) => {
+                      if (d.answerType !== "multiple_choice") return;
+                      d.options.splice(i, 1);
+                      if (d.correct >= i && d.correct > 0) d.correct -= 1;
+                    })
+                  }
+                >
+                  ×
+                </button>
               </div>
-              <button
-                type="button"
-                className="btn-danger btn-sm mt-1"
-                disabled={q.options.length <= 2}
-                aria-label={t("common.delete")}
-                onClick={() =>
-                  edit((d) => {
-                    if (d.answerType !== "multiple_choice") return;
-                    d.options.splice(i, 1);
-                    if (d.correct >= i && d.correct > 0) d.correct -= 1;
-                  })
-                }
-              >
-                ×
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            className="btn-ghost btn-sm"
-            disabled={q.options.length >= 6}
-            onClick={() => edit((d) => d.answerType === "multiple_choice" && d.options.push(""))}
-          >
-            {t("editor.addOption")}
-          </button>
-        </fieldset>
+            ))}
+            <button
+              type="button"
+              className="btn-ghost btn-sm"
+              disabled={q.options.length >= 6}
+              onClick={() => edit((d) => d.answerType === "multiple_choice" && d.options.push(""))}
+            >
+              {t("editor.addOption")}
+            </button>
+          </fieldset>
+          <FirstAnswerFields q={q} edit={edit} />
+        </div>
       );
 
     case "true_false":
       return (
-        <fieldset className="flex gap-6">
-          <legend className="label">{t("editor.correctOption")}</legend>
-          {[true, false].map((v) => (
-            <label key={String(v)} className="flex items-center gap-2">
-              <input
-                type="radio"
-                name={groupName}
-                className="accent-amber-400"
-                checked={q.correct === v}
-                onChange={() => edit((d) => d.answerType === "true_false" && (d.correct = v))}
-              />
-              {v ? t("editor.trueLabel") : t("editor.falseLabel")}
-            </label>
-          ))}
-        </fieldset>
+        <div className="space-y-4">
+          <fieldset className="flex gap-6">
+            <legend className="label">{t("editor.correctOption")}</legend>
+            {[true, false].map((v) => (
+              <label key={String(v)} className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name={groupName}
+                  className="accent-amber-400"
+                  checked={q.correct === v}
+                  onChange={() => edit((d) => d.answerType === "true_false" && (d.correct = v))}
+                />
+                {v ? t("editor.trueLabel") : t("editor.falseLabel")}
+              </label>
+            ))}
+          </fieldset>
+          <FirstAnswerFields q={q} edit={edit} />
+        </div>
       );
 
     case "open":
@@ -552,19 +558,44 @@ function AnswerFields({
       );
     }
 
-    case "buzzer":
+    case "buzzer": {
+      const editB = (fn: (d: Extract<Question, { answerType: "buzzer" }>) => void) => edit((d) => d.answerType === "buzzer" && fn(d));
       return (
-        <LocalizedInput
-          label={t("editor.correctOption")}
-          value={q.answer}
-          quizLang={quizLang}
-          onChange={(v) => edit((d) => d.answerType === "buzzer" && (d.answer = v ?? ""))}
-        />
+        <div className="space-y-4">
+          <LocalizedInput label={t("editor.correctOption")} value={q.answer} quizLang={quizLang} onChange={(v) => editB((d) => (d.answer = v ?? ""))} />
+          <div className="grid gap-3 sm:grid-cols-3">
+            <OptionalNumber label={t("editor.wrongPenalty")} value={q.wrongPenalty} min={0} step="any" placeholder="0" onChange={(v) => editB((d) => setOpt(d, "wrongPenalty", v))} />
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" className="accent-amber-400" checked={q.secondChance === false} onChange={(e) => editB((d) => setOpt(d, "secondChance", e.target.checked ? false : undefined))} />
+            {t("editor.oneChance")}
+          </label>
+        </div>
       );
+    }
 
     case "rapid_sequence":
       return <RapidFields q={q} quizLang={quizLang} edit={edit} />;
   }
+}
+
+type Choice = Extract<Question, { answerType: "multiple_choice" | "true_false" }>;
+
+/** Multiple choice / true-false: race mode (first team to answer closes it) and a penalty for wrong answers. */
+function FirstAnswerFields({ q, edit }: { q: Choice; edit: (fn: (d: Question) => void) => void }) {
+  const { t } = useTranslation();
+  const editC = (fn: (d: Choice) => void) => edit((d) => (d.answerType === "multiple_choice" || d.answerType === "true_false") && fn(d));
+  return (
+    <div className="space-y-3">
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" className="accent-amber-400" checked={q.firstAnswer ?? false} onChange={(e) => editC((d) => setOpt(d, "firstAnswer", e.target.checked || undefined))} />
+        {t("editor.firstAnswer")}
+      </label>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <OptionalNumber label={t("editor.wrongPenalty")} value={q.wrongPenalty} min={0} step="any" placeholder="0" onChange={(v) => editC((d) => setOpt(d, "wrongPenalty", v))} />
+      </div>
+    </div>
+  );
 }
 
 /** Raw JSON editing for any item, validated against the Item schema before it is applied. */
