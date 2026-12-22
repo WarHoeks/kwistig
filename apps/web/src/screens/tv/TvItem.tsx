@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { AnswerValue, MediaPlayback, PublicItem, PublicMedia, TvView } from "@kwistig/shared";
 import { CountdownBar, CountdownNumber } from "../../components/Countdown";
+import { FitBox } from "../../components/FitBox";
 import { Markdown } from "../../components/Markdown";
 import { TvMediaPanel, useRevealProgress } from "../../components/media/TvMedia";
 import { TeamPhoto } from "../../components/TeamPhoto";
@@ -147,6 +148,9 @@ export function QuestionView({ view, clockOffset, sendTv }: { view: TvView; cloc
     </>
   );
 
+  // Refit the answers when what they show changes (not on every timer tick).
+  const fitKey = [q.cursor, view.step, !!media, reveal ? 1 : 0, view.buzz?.current ?? "", view.quizLang].join("|");
+
   return (
     <div className="flex h-full flex-col px-20 pb-10 pt-14">
       <Header view={view} q={q} clockOffset={clockOffset} />
@@ -167,10 +171,14 @@ export function QuestionView({ view, clockOffset, sendTv }: { view: TvView; cloc
             className="h-full w-[1000px] shrink-0"
             {...(reveal?.headline ? { headline: reveal.headline } : {})}
           />
-          <div className="min-w-0 flex-1 overflow-hidden">{answers}</div>
+          <FitBox fitKey={fitKey} className="-mx-7 -mt-3 min-w-0 flex-1">
+            {answers}
+          </FitBox>
         </div>
       ) : (
-        <div className="mt-12 flex-1">{answers}</div>
+        <FitBox fitKey={fitKey} className="-mx-7 mt-9 flex-1">
+          {answers}
+        </FitBox>
       )}
 
       <div className="mt-6">
