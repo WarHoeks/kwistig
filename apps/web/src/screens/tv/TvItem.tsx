@@ -179,12 +179,12 @@ export function QuestionView({ view, clockOffset, sendTv }: { view: TvView; cloc
             className="h-full w-[1000px] shrink-0"
             {...(reveal?.headline ? { headline: reveal.headline } : {})}
           />
-          <FitBox fitKey={fitKey} className="-mx-7 -mt-3 min-w-0 flex-1">
+          <FitBox fitKey={fitKey} className="-mx-7 -mt-5 min-w-0 flex-1">
             {answers}
           </FitBox>
         </div>
       ) : (
-        <FitBox fitKey={fitKey} className="-mx-7 mt-9 flex-1">
+        <FitBox fitKey={fitKey} className="-mx-7 mt-7 flex-1">
           {answers}
         </FitBox>
       )}
@@ -274,8 +274,8 @@ function Options({
             >
               {OPTION_LETTERS[i]}
             </span>
-            <span className={`font-bold leading-tight text-ink-950 ${compact ? "text-[44px]" : "text-[56px]"}`}>{label}</span>
-            {isCorrect && <span className="ml-auto text-[72px]">✓</span>}
+            <span className={`min-w-0 hyphens-auto [hyphenate-limit-chars:18] font-bold leading-tight text-ink-950 [overflow-wrap:anywhere] ${compact ? "text-[44px]" : "text-[56px]"}`}>{label}</span>
+            {isCorrect && <span className="ml-auto shrink-0 text-[72px]">✓</span>}
           </li>
         );
       })}
