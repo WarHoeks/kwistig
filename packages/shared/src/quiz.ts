@@ -226,6 +226,8 @@ export const Slide = z.strictObject({
   countdownSec: z.number().int().positive().optional(),
   /** "scoreboard" makes the TV show the current standings. Default "content". */
   show: z.enum(["content", "scoreboard"]).optional(),
+  /** Host remote only, e.g. a text to read out. */
+  hostNotes: z.string().min(1).optional(),
 });
 export type Slide = z.infer<typeof Slide>;
 

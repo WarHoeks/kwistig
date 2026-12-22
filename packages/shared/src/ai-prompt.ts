@@ -139,7 +139,7 @@ ${o.audience?.trim() ? `- Players: ${o.audience.trim()}\n` : ""}- ${o.rounds} ro
       : `a plain string in ${langName}.`
   }
 - The quiz has "rounds"; each round has a "title", optional "defaults" ({ "points": 1, "timeLimitSec": 30 }) and "items".
-- Start each round with a slide: { "kind": "slide", "title": …, "body": … } ("body" is optional, **bold** works). End the quiz with { "kind": "slide", "title": …, "show": "scoreboard" }; you can also put one between rounds.
+- Start each round with a slide: { "kind": "slide", "title": …, "body": … } ("body" is optional, **bold** works; an optional "hostNotes" is a text only the quizmaster sees, to read out). End the quiz with { "kind": "slide", "title": …, "show": "scoreboard" }; you can also put one between rounds.
 - Questions are { "kind": "question", "answerType": …, "prompt": … } plus the fields for their type:
 ${types.map((t) => TYPE_RULES[t]).join("\n")}
 - Optional on every question: "points" (a positive number, default 1), "timeLimitSec" (a whole number from 5 to 600), "explanation", "hostNotes".

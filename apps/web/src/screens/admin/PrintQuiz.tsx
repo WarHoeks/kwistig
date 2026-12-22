@@ -120,6 +120,11 @@ export function PrintQuiz() {
                 return (
                   <li key={i} className="border-l-4 border-neutral-300 pl-3 text-sm text-neutral-600">
                     <span className="font-semibold uppercase">{t("editor.kind.slide")}</span> · {text(item.title)}
+                    {withAnswers && item.hostNotes && (
+                      <p className="mt-1 whitespace-pre-wrap rounded bg-amber-100 px-2 py-1 text-neutral-900">
+                        <span className="font-semibold">{t("print.hostNotes")}:</span> {item.hostNotes}
+                      </p>
+                    )}
                     {item.media && mediaCue(item.media, t("print.media"))}
                   </li>
                 );
@@ -167,7 +172,7 @@ export function PrintQuiz() {
                       )}
                       {withAnswers && item.explanation && <p className="text-sm italic text-neutral-600">{text(item.explanation)}</p>}
                       {withAnswers && item.hostNotes && (
-                        <p className="mt-1 rounded bg-amber-100 px-2 py-1 text-sm">
+                        <p className="mt-1 whitespace-pre-wrap rounded bg-amber-100 px-2 py-1 text-sm">
                           <span className="font-semibold">{t("print.hostNotes")}:</span> {item.hostNotes}
                         </p>
                       )}

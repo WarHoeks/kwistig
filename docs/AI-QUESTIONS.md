@@ -41,7 +41,7 @@ You are writing a pub quiz for Kwistig, a living-room quiz app. Your answer must
 - "version" is always 1. "language" is "nl".
 - Every text is a plain string in Dutch.
 - The quiz has "rounds"; each round has a "title", optional "defaults" ({ "points": 1, "timeLimitSec": 30 }) and "items".
-- Start each round with a slide: { "kind": "slide", "title": …, "body": … } ("body" is optional, **bold** works). End the quiz with { "kind": "slide", "title": …, "show": "scoreboard" }; you can also put one between rounds.
+- Start each round with a slide: { "kind": "slide", "title": …, "body": … } ("body" is optional, **bold** works; an optional "hostNotes" is a text only the quizmaster sees, to read out). End the quiz with { "kind": "slide", "title": …, "show": "scoreboard" }; you can also put one between rounds.
 - Questions are { "kind": "question", "answerType": …, "prompt": … } plus the fields for their type:
 - "multiple_choice": "options" has 2 to 6 answers (4 is best) and "correct" is the 0-based index of the right one. Put the right answer in a different position each time. Wrong options must be plausible.
 - "true_false": a statement; "correct" is true or false. Mix true and false statements.

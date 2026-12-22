@@ -12,7 +12,8 @@
           "kind": "slide",
           "title": "Ronde 1: Algemeen",
           "body": "Kies het juiste antwoord op je telefoon. **Eén** antwoord per team.",
-          "background": { "color": "#1e3a8a" }
+          "background": { "color": "#1e3a8a" },
+          "hostNotes": "Heet iedereen welkom en leg de regels uit."
         },
         {
           "kind": "question",

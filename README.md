@@ -19,7 +19,7 @@ A self-hosted living-room pub quiz: Connect your laptop to a screen through HDMI
 - 🎬 **YouTube clips** from a start to an end second. Show the video or play only the sound, play the clip before the question or together with it, and add a continuation that shows what happened next when you reveal the answer.
 - 🎵 **Spotify fragments** played on the TV without showing the song or artist, with the same timing options as YouTube. You can turn one of your own playlists into a music round in one go.
 - 📰 **News headlines:** paste a news article link and the TV shows its headline with one word blanked out, plus the article's photo.
-- 🪧 **Slides** between questions, with a background colour or image, a break countdown, or the standings.
+- 🪧 **Slides** between questions, with a background colour or image, a break countdown, or the standings. Add a private note to read from; only the quizmaster's phone shows it.
 
 ### Playing
 

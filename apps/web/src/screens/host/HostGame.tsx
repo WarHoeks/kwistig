@@ -142,8 +142,8 @@ export function HostGame() {
           </p>
           <p className="text-xl font-bold leading-snug">{text(item.kind === "slide" ? item.title : item.prompt)}</p>
           {isQuestion && <CorrectAnswer item={item} view={view} />}
-          {isQuestion && item.hostNotes && (
-            <p className="rounded-lg bg-gold-400/15 px-3 py-2 text-sm text-gold-300">
+          {item.hostNotes && (
+            <p className="whitespace-pre-wrap rounded-lg bg-gold-400/15 px-3 py-2 text-gold-300" data-testid="host-notes">
               <strong>{t("host.notes")}:</strong> {item.hostNotes}
             </p>
           )}

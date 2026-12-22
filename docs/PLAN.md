@@ -268,7 +268,7 @@ Media can be set to play **before** the question text (watch first, then the que
 
 ### Slides
 
-Slides are pre-authored items for round intros, rules, breaks and the final "en de winnaar is..." moment. A slide has a title, a short Markdown body, an optional background image or colour, and optional media. Common uses:
+Slides are pre-authored items for round intros, rules, breaks and the final "en de winnaar is..." moment. A slide has a title, a short Markdown body, an optional background image or colour, optional media, and optional `hostNotes` (host phone only) to read from. Common uses:
 
 - Round intro: "Ronde 3: Muziek uit de jaren 90" with the rules for that round.
 - Break: "Pauze — 10 minuten" with a countdown.

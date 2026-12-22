@@ -352,8 +352,8 @@ describe("projections never leak answers before reveal", () => {
       g.do({ type: "jump", cursor: ri.cursor });
       const item = ri.item;
       const secrets: string[] = [];
+      if (item.hostNotes) secrets.push(item.hostNotes);
       if (item.kind === "question") {
-        if (item.hostNotes) secrets.push(item.hostNotes);
         if (item.answerType === "open") secrets.push(...item.acceptedAnswers);
       }
       const steps: (MachineIntent | null)[] =
@@ -367,6 +367,17 @@ describe("projections never leak answers before reveal", () => {
         expect(leaks(teamView(g.s, g.run, 0, 100), secrets), `team ${ctx}`).toEqual([]);
       }
     }
+  });
+
+  it("a slide's host notes reach the host only", () => {
+    const g = game(sample).teams("A");
+    const slide = g.run.find((r) => r.item.kind === "slide" && r.item.hostNotes)!;
+    g.do({ type: "beginQuiz" });
+    g.do({ type: "jump", cursor: slide.cursor });
+    const note = slide.item.hostNotes!;
+    expect(hostView(g.s, g.run, 0, new Set()).fullItem?.hostNotes).toBe(note);
+    expect(JSON.stringify(tvView(g.s, g.run, 0))).not.toContain(note);
+    expect(JSON.stringify(teamView(g.s, g.run, 0, 100))).not.toContain(note);
   });
 
   it("reveal sends the answer to TV and teams; host always has it", () => {

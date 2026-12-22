@@ -121,6 +121,11 @@ test("full game: TV, host and two teams", async ({ browser }) => {
   // ---------------------------------------------------------------- slide, then Q1 (multiple choice)
   await expect(tv.getByRole("heading", { name: "Ronde 1: Nederland" })).toBeVisible();
   await expect(sanne.getByText("Kijk naar de tv")).toBeVisible();
+  // The slide's note is on the host remote only.
+  await expect(host.getByTestId("host-notes")).toContainText("Leg eerst uit hoe het stemmen werkt.");
+  await expect(tv.getByText("Leg eerst uit")).toHaveCount(0);
+  await expect(sanne.getByText("Leg eerst uit")).toHaveCount(0);
+  await shot(host, "03b-host-slide-note");
   await host.getByRole("button", { name: "Volgende →" }).first().click();
 
   await expect(tv.getByRole("heading", { name: "Wat is de hoofdstad van Nederland?" })).toBeVisible();

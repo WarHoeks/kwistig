@@ -195,6 +195,12 @@ function SlideForm({
         rows={5}
         onChange={(v) => edit((d) => setOpt(d, "body", v))}
       />
+      <OptionalText
+        label={t("editor.hostNotes")}
+        value={slide.hostNotes}
+        multiline
+        onChange={(v) => edit((d) => setOpt(d, "hostNotes", v))}
+      />
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label={t("editor.slideShow")} htmlFor={showId}>
           <select
