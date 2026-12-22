@@ -57,6 +57,7 @@ export function TvPreview({ item, round, quizTitle, quizLang }: { item: Item; ro
       sequence: null,
       spotlight: null,
       buzz: null,
+      first: null,
       standings: null,
     };
   }, [item, round, quizTitle, quizLang, mode]);

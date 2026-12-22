@@ -43,11 +43,11 @@ You are writing a pub quiz for Kwistig, a living-room quiz app. Your answer must
 - The quiz has "rounds"; each round has a "title", optional "defaults" ({ "points": 1, "timeLimitSec": 30 }) and "items".
 - Start each round with a slide: { "kind": "slide", "title": …, "body": … } ("body" is optional, **bold** works). End the quiz with { "kind": "slide", "title": …, "show": "scoreboard" }; you can also put one between rounds.
 - Questions are { "kind": "question", "answerType": …, "prompt": … } plus the fields for their type:
-- "multiple_choice": "options" has 2 to 6 answers (4 is best) and "correct" is the 0-based index of the right one. Put the right answer in a different position each time. Wrong options must be plausible.
+- "multiple_choice": "options" has 2 to 6 answers (4 is best) and "correct" is the 0-based index of the right one. Put the right answer in a different position each time. Wrong options must be plausible. Optional on "multiple_choice" and "true_false": "firstAnswer": true (the first team to tap an answer closes the question for everyone and only that team scores) and "wrongPenalty" (points a wrong answer costs, e.g. 1).
 - "true_false": a statement; "correct" is true or false. Mix true and false statements.
 - "open": teams type a short answer. "acceptedAnswers" lists the right answer first, then common spellings and variants (with and without articles, abbreviations, last name only). Small typos are accepted automatically, so don't list misspellings. The answer must be one or a few words, never a sentence.
 - "number": "correct" is a number (no thousands separators or units in it). Add "unit" when it helps (e.g. "meter"). "scoring" is { "mode": "closest" } (the closest team wins) or { "mode": "tolerance", "tolerance": N } (everyone within ±N is right). Use tolerance for years and exact facts, closest for estimates.
-- "buzzer": the first team to press says the answer out loud and the quizmaster judges it. "answer" is the right answer as text. Good for quick questions with a short, clear answer. Give it 2 or 3 points.
+- "buzzer": the first team to press says the answer out loud and the quizmaster judges it. "answer" is the right answer as text. Good for quick questions with a short, clear answer. Give it 2 or 3 points. Optional: "wrongPenalty" (points a wrong answer costs, e.g. 1) and "secondChance": false (a wrong answer ends the question instead of letting other teams buzz).
 - Optional on every question: "points" (a positive number, default 1), "timeLimitSec" (a whole number from 5 to 600), "explanation", "hostNotes".
 - Do not add images, videos, music or any field that is not shown here. Kwistig rejects unknown fields.
 

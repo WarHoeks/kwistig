@@ -14,7 +14,7 @@ import {
   type TeamRec,
   type TvIntent,
 } from "@kwistig/shared";
-import { computeScores, judge, resolveVotes } from "./scoring.js";
+import { computeScores, isFirstAnswer, judge, resolveVotes, wrongPoints } from "./scoring.js";
 
 /**
  * The game state machine: a pure reducer. No I/O, no clocks other than ctx.now,
@@ -387,6 +387,12 @@ function apply(s: GameState, intent: MachineIntent, ctx: Ctx): void {
         }
       }
       run.step = "answering";
+      // A first-answer question starts the race over: nobody has answered yet.
+      if (isFirstAnswer(ri)) {
+        run.votes = {};
+        run.answers = {};
+        run.first = null;
+      }
       // Re-opened after a continuation clip was loaded: back to the question's own clip.
       if (s.media?.cursor === s.cursor && s.media.slot === "reveal" && q.answerType !== "rapid_sequence") {
         setPlayback(s, s.cursor, "question", q.media);
@@ -395,7 +401,7 @@ function apply(s: GameState, intent: MachineIntent, ctx: Ctx): void {
       else if (ri.timeLimitSec) startTimer(run, ri.timeLimitSec, now);
       if (q.answerType === "buzzer") {
         // (Re)opening keeps who was already out; nobody has the turn.
-        run.buzz = { current: null, at: null, lockedOut: run.buzz?.lockedOut ?? [] };
+        run.buzz = { current: null, at: null, lockedOut: run.buzz?.lockedOut ?? [], paused: null };
       }
       // A clip that goes with the question starts together with the answers and the timer.
       const m = s.media;
@@ -501,14 +507,15 @@ function apply(s: GameState, intent: MachineIntent, ctx: Ctx): void {
       if (b.current !== null) fail("buzzer_taken");
       b.current = intent.teamId;
       b.at = now;
-      // The clock stops while the team answers out loud.
+      // The clock stops while the team answers out loud; the image reveal holds where it was.
+      b.paused = run.timer ? { remainingMs: Math.max(0, run.timer.endsAt - now), durationMs: run.timer.durationMs } : null;
       run.timer = null;
       return;
     }
 
     case "buzzVerdict": {
       const { ri, run, q } = requireQuestion(s, ctx);
-      if (q.answerType !== "buzzer") fail("not_a_question");
+      if (q.answerType !== "buzzer") return fail("not_a_question");
       const b = run.buzz;
       if (!b || b.current === null || run.step !== "answering") fail("not_your_turn");
       const teamId = b!.current!;
@@ -518,22 +525,32 @@ function apply(s: GameState, intent: MachineIntent, ctx: Ctx): void {
         playerId: 0,
         at: b!.at ?? now,
         verdict: correct ? "correct" : "wrong",
-        points: correct ? ri.points : 0,
+        points: correct ? ri.points : wrongPoints(ri),
         votes: 0,
         totalVotes: 0,
         tieBreak: false,
         manual: true,
       };
-      if (correct) {
-        b!.current = null;
+      if (!correct) b!.lockedOut.push(teamId);
+      b!.current = null;
+      b!.at = null;
+      // Right, or wrong without a second chance: the question is over.
+      if (correct || q.secondChance === false) {
+        b!.paused = null;
         apply(s, { type: "reveal" }, ctx);
         return;
       }
       // Wrong: this team is out, the buzzer opens again for the others.
-      b!.lockedOut.push(teamId);
-      b!.current = null;
-      b!.at = null;
-      if (s.teams.every((t) => b!.lockedOut.includes(t.id))) lockRun(s, run, ri, ctx);
+      if (s.teams.every((t) => b!.lockedOut.includes(t.id))) {
+        b!.paused = null;
+        lockRun(s, run, ri, ctx);
+        return;
+      }
+      // The paused clock picks up where it stopped.
+      if (b!.paused) {
+        run.timer = { endsAt: now + b!.paused.remainingMs, durationMs: b!.paused.durationMs };
+        b!.paused = null;
+      }
       return;
     }
 
@@ -611,6 +628,11 @@ function apply(s: GameState, intent: MachineIntent, ctx: Ctx): void {
         value: typeof intent.value === "string" ? intent.value.trim() : intent.value,
         at: now,
       };
+      // A first-answer question: this tap is the team's answer and closes it for everyone.
+      if (isFirstAnswer(ri)) {
+        run.first = { teamId: intent.teamId, at: now };
+        lockRun(s, run, ri, ctx);
+      }
       return;
     }
 
@@ -621,7 +643,7 @@ function apply(s: GameState, intent: MachineIntent, ctx: Ctx): void {
       const a = run.answers[intent.teamId] ?? fail("no_answer");
       const max = ri.item.kind === "question" && ri.item.answerType === "rapid_sequence" ? sequenceMaxPoints(ri.item) : ri.points;
       a.verdict = intent.verdict;
-      a.points = intent.verdict === "correct" ? max : intent.verdict === "half" ? max / 2 : 0;
+      a.points = intent.verdict === "correct" ? max : intent.verdict === "half" ? max / 2 : wrongPoints(ri);
       a.manual = true;
       return;
     }

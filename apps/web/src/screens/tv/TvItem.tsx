@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { AnswerValue, MediaPlayback, PublicItem, PublicMedia, TvView } from "@kwistig/shared";
+import type { AnswerValue, MediaPlayback, PublicItem, PublicMedia, PublicTeam, TvView } from "@kwistig/shared";
 import { CountdownBar, CountdownNumber } from "../../components/Countdown";
 import { Markdown } from "../../components/Markdown";
 import { TvMediaPanel, useRevealProgress } from "../../components/media/TvMedia";
@@ -89,7 +89,7 @@ export function QuestionView({ view, clockOffset, sendTv }: { view: TvView; cloc
   const q = view.item as Question;
   const reveal = view.reveal;
   const answering = view.step === "answering";
-  const progress = useRevealProgress(view.step, view.timer, clockOffset);
+  const progress = useRevealProgress(view.step, view.timer, clockOffset, view.buzz);
 
   // The continuation clip ("what happens next") replaces the question media once it's loaded.
   const cont = view.continuation;
@@ -114,13 +114,21 @@ export function QuestionView({ view, clockOffset, sendTv }: { view: TvView; cloc
     );
   }
 
+  // First-answer question: the team that answered first, and the option it picked.
+  const firstTeam = view.first ? view.teams.find((tm) => tm.id === view.first!.teamId) : undefined;
+  const firstValue = view.first?.value;
+  const picked =
+    firstTeam && firstValue !== null && firstValue !== undefined
+      ? { index: typeof firstValue === "boolean" ? (firstValue ? 0 : 1) : Number(firstValue), color: firstTeam.color }
+      : null;
+
   const answers = (
     <>
       {q.answerType === "multiple_choice" && q.options && (
-        <Options options={q.options.map(text)} correct={reveal ? (reveal.correct as number) : null} compact={!!media} />
+        <Options options={q.options.map(text)} correct={reveal ? (reveal.correct as number) : null} picked={picked} compact={!!media} />
       )}
       {q.answerType === "true_false" && (
-        <Options options={[t("tv.true"), t("tv.false")]} correct={reveal ? (reveal.correct ? 0 : 1) : null} compact={!!media} />
+        <Options options={[t("tv.true"), t("tv.false")]} correct={reveal ? (reveal.correct ? 0 : 1) : null} picked={picked} compact={!!media} />
       )}
       {(q.answerType === "open" || q.answerType === "number") && reveal && (
         <div className="inline-block animate-[pop_400ms_ease-out] rounded-[40px] bg-emerald-500 px-16 py-10 text-ink-950">
@@ -173,8 +181,9 @@ export function QuestionView({ view, clockOffset, sendTv }: { view: TvView; cloc
         <div className="mt-12 flex-1">{answers}</div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-6 flex items-center gap-6">
         <TeamRow view={view} />
+        {firstTeam && <AnsweredFirst team={firstTeam} />}
       </div>
       {answering && <CountdownBar timer={view.timer} clockOffset={clockOffset} className="mt-6 h-5" />}
     </div>
@@ -187,6 +196,12 @@ function Header({ view, q, clockOffset }: { view: TvView; q: Question; clockOffs
   return (
     <div className="flex items-center gap-8 text-[36px] font-semibold text-ink-200">
       <span className="uppercase tracking-[0.15em] text-gold-300/90">{text(q.roundTitle)}</span>
+      {q.firstAnswer && view.step === "answering" && (
+        <span className="rounded-full bg-gold-400 px-6 py-1 text-ink-950" data-testid="tv-first-answer-hint">
+          ⚡ {t("tv.firstAnswerCounts")}
+          {q.wrongPenalty ? ` · ${t("tv.wrongCosts", { points: q.wrongPenalty })}` : ""}
+        </span>
+      )}
       <span className="ml-auto">{t("tv.question", { n: q.questionNumber, total: q.questionCount })}</span>
       <span className="rounded-full bg-white/10 px-6 py-1">{t("tv.points", { count: q.points })}</span>
       {view.step === "answering" && view.timer && (
@@ -201,8 +216,34 @@ function formatAnswer(v: AnswerValue, lang: string): string {
   return String(v);
 }
 
-/** Answer options; `compact` stacks them in one column next to media. */
-function Options({ options, correct, compact = false }: { options: string[]; correct: number | null; compact?: boolean }) {
+/** First-answer question, once closed: the team that answered first, next to the team row. */
+function AnsweredFirst({ team }: { team: PublicTeam }) {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="ml-auto flex shrink-0 animate-[pop_350ms_ease-out] items-center gap-4 rounded-full py-2 pl-2 pr-8"
+      style={{ background: team.color }}
+      data-testid="tv-answered-first"
+    >
+      <TeamAvatar team={team} size={64} rounded="rounded-full" />
+      <span className="text-[28px] font-semibold uppercase tracking-[0.12em] text-ink-950/80">{t("tv.answeredFirst")}</span>
+      <span className="max-w-[420px] truncate font-display text-[44px] leading-none text-ink-950">{team.name}</span>
+    </div>
+  );
+}
+
+/** Answer options; `compact` stacks them in one column next to media. `picked` rings the first team's choice in its colour. */
+function Options({
+  options,
+  correct,
+  picked = null,
+  compact = false,
+}: {
+  options: string[];
+  correct: number | null;
+  picked?: { index: number; color: string } | null;
+  compact?: boolean;
+}) {
   const cols = compact ? 1 : options.length <= 4 ? 2 : 3;
   return (
     <ul className={`grid ${compact ? "gap-5" : "gap-8"}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
@@ -215,7 +256,8 @@ function Options({ options, correct, compact = false }: { options: string[]; cor
             className={`flex items-center rounded-[32px] transition-all duration-500 ${compact ? "gap-6 px-8 py-5" : "gap-8 px-10 py-8"} ${
               isCorrect ? "scale-[1.03] ring-8 ring-white" : ""
             } ${dim ? "opacity-25" : ""}`}
-            style={{ background: OPTION_COLORS[i] }}
+            style={{ background: OPTION_COLORS[i], ...(picked?.index === i ? { outline: `8px solid ${picked.color}`, outlineOffset: "4px" } : {}) }}
+            data-picked={picked?.index === i ? "true" : undefined}
           >
             <span
               className={`flex shrink-0 items-center justify-center rounded-2xl bg-ink-950/25 font-display text-white ${
@@ -260,7 +302,9 @@ function BuzzerPanel({ view }: { view: TvView }) {
 function TeamRow({ view }: { view: TvView }) {
   const { i18n } = useTranslation();
   const answered = new Set(view.answered);
-  const results = new Map(view.reveal?.results.map((r) => [r.teamId, r]));
+  // In a first-answer question the other teams never got to answer: neither right nor wrong.
+  const firstAnswer = view.item?.kind === "question" && !!view.item.firstAnswer;
+  const results = new Map(view.reveal?.results.filter((r) => !firstAnswer || r.value !== null).map((r) => [r.teamId, r]));
   const lockedOut = new Set(view.buzz?.lockedOut ?? []);
   // Standings effects only after a reveal, never while a question is running.
   const standings = view.step === "revealed" ? new Map(view.standings?.teams.map((s) => [s.teamId, s])) : null;
@@ -298,6 +342,7 @@ function TeamRow({ view }: { view: TvView }) {
             )}
             <span className="max-w-[320px] truncate">{team.name}</span>
             {r && r.points > 0 && <span>+{formatScore(r.points, i18n.language)}</span>}
+            {r && r.points < 0 && <span>−{formatScore(-r.points, i18n.language)}</span>}
             {state === "in" && <span aria-hidden>✓</span>}
           </li>
         );

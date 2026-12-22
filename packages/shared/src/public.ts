@@ -73,6 +73,10 @@ export function publicItem(ri: RunItem, qCount: number, news: Record<string, New
     points: ri.points,
     ...(ri.timeLimitSec !== undefined ? { timeLimitSec: ri.timeLimitSec } : {}),
     ...(item.answerType !== "rapid_sequence" && item.media ? { media: publicMedia(item.media, news) } : {}),
+    ...((item.answerType === "multiple_choice" || item.answerType === "true_false") && item.firstAnswer ? { firstAnswer: true } : {}),
+    ...((item.answerType === "multiple_choice" || item.answerType === "true_false" || item.answerType === "buzzer") && item.wrongPenalty
+      ? { wrongPenalty: item.wrongPenalty }
+      : {}),
     ...(item.answerType === "rapid_sequence"
       ? {
           sequence: {

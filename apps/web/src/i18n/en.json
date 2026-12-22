@@ -62,6 +62,7 @@
     "defaultPinWarning": "The PIN is still “change-me”, so anyone on your Wi-Fi can become quizmaster. Set HOST_PIN in docker-compose.yml."
   },
   "editor": {
+    "firstAnswer": "First answer counts: the first team to tap an answer closes the question for everyone, and only that team scores",
     "quizTitle": "Title",
     "description": "Description",
     "quizLanguage": "Quiz language",
@@ -187,6 +188,8 @@
     "secondsPerImage": "Seconds per image",
     "pointsPerImage": "Points per right image",
     "wrongPressPenalty": "Penalty per wrong press",
+    "wrongPenalty": "Penalty for a wrong answer",
+    "oneChance": "One chance only: the first team to buzz answers, and a wrong answer ends the question",
     "speedBonus": "Speed bonus (up to 1 point in the first second)",
     "showCaptions": "Show the captions with the images during the round (otherwise only at the reveal)",
     "sequenceImages": "Images ({{count}}, 5 to 20)",
@@ -233,6 +236,9 @@
     }
   },
   "tv": {
+    "answeredFirst": "Answered first",
+    "firstAnswerCounts": "First answer counts!",
+    "wrongCosts": "Wrong: −{{points}}",
     "connecting": "Connecting…",
     "reconnecting": "Reconnecting…",
     "idleTitle": "Waiting for the quizmaster",
@@ -318,6 +324,11 @@
     "noTeams": "No teams yet. Create one!"
   },
   "play": {
+    "firstAnswerHint": "First answer counts! One tap answers for your team and closes the question for everyone.",
+    "wrongCosts": "A wrong answer costs {{points}} point(s).",
+    "otherAnsweredFirst": "{{team}} answered first.",
+    "youAnsweredFirst": "Your team answered first!",
+    "pointsLost": "−{{points}} points",
     "noToken": "You haven't joined yet. Scan the QR code on the TV.",
     "removed": "This phone was removed from the team.",
     "sessionEnded": "This quiz has ended. Thanks for playing!",
@@ -497,6 +508,8 @@
     "buzzedFirst": "Buzzed first",
     "waitingForBuzz": "Waiting for a buzz…",
     "buzzOut": "Out: {{teams}}",
+    "buzzWrongCosts": "Wrong costs {{points}} point(s).",
+    "buzzOneChance": "One chance only: wrong ends the question.",
     "buzzed": "buzzed"
   },
   "settings": {

@@ -86,6 +86,22 @@ export function pointsFor(verdict: Verdict, itemPoints: number): number {
 
 export { correctValue };
 
+/** Points for a wrong answer: minus the question's penalty, if it has one. */
+export function wrongPoints(run: RunItem): number {
+  const item = run.item;
+  if (item.kind !== "question") return 0;
+  if (item.answerType === "multiple_choice" || item.answerType === "true_false" || item.answerType === "buzzer") {
+    return item.wrongPenalty ? -item.wrongPenalty : 0;
+  }
+  return 0;
+}
+
+/** True for a multiple choice or true/false question where the first team to answer closes it. */
+export function isFirstAnswer(run: RunItem): boolean {
+  const item = run.item;
+  return item.kind === "question" && (item.answerType === "multiple_choice" || item.answerType === "true_false") && !!item.firstAnswer;
+}
+
 /**
  * Judges every answer of a question at lock time. Manual verdicts from the host
  * are kept. Returns a new answers map.
@@ -96,7 +112,7 @@ export function judge(run: RunItem, answers: ItemRun["answers"]): ItemRun["answe
   if (item.kind !== "question") return answers;
 
   const set = (teamId: string, a: AnswerRec, verdict: Verdict, extra: Partial<AnswerRec> = {}) => {
-    out[teamId] = a.manual ? a : { ...a, ...extra, verdict, points: pointsFor(verdict, run.points) };
+    out[teamId] = a.manual ? a : { ...a, ...extra, verdict, points: verdict === "wrong" ? wrongPoints(run) : pointsFor(verdict, run.points) };
   };
 
   switch (item.answerType) {

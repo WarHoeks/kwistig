@@ -113,11 +113,23 @@ const questionBase = {
   revealMedia: Media.optional(),
 };
 
+/** For multiple choice and true/false: a race to answer instead of a team vote. */
+const firstAnswerFields = {
+  /**
+   * The first team to tap an answer closes the question for everyone: that tap is
+   * the team's answer and only that team scores. Default false.
+   */
+  firstAnswer: z.boolean().optional(),
+  /** Points subtracted for a wrong answer. Default 0. */
+  wrongPenalty: z.number().nonnegative().optional(),
+};
+
 const optionsCount = "needs 2 to 6 entries";
 export const MultipleChoice = z
   .strictObject({
     ...questionBase,
     answerType: z.literal("multiple_choice"),
+    ...firstAnswerFields,
     options: z.array(LocalizedText).min(2, optionsCount).max(6, optionsCount),
     /** 0-based index into options. */
     correct: z.number().int().min(0),
@@ -127,6 +139,7 @@ export const MultipleChoice = z
 export const TrueFalse = z.strictObject({
   ...questionBase,
   answerType: z.literal("true_false"),
+  ...firstAnswerFields,
   correct: z.boolean(),
 });
 
@@ -155,6 +168,10 @@ export const Buzzer = z.strictObject({
   answerType: z.literal("buzzer"),
   /** Shown to the host; revealed on the TV. */
   answer: LocalizedText,
+  /** Points subtracted from a team that buzzes and answers wrong. Default 0. */
+  wrongPenalty: z.number().nonnegative().optional(),
+  /** After a wrong answer, other teams may still buzz. Default true; false ends the question at the first wrong answer. */
+  secondChance: z.boolean().optional(),
 });
 
 const imagesCount = "needs 5 to 20 images";

@@ -39,8 +39,35 @@ export function TeamVote({ item, view, onVote }: { item: Question; view: TeamVie
       ) : (
         <ProposalVote item={item} view={view} locked={locked} onVote={onVote} />
       )}
-      {locked ? <TeamDecision item={item} view={view} /> : <VoteStatus view={view} />}
+      {item.firstAnswer ? (
+        <FirstAnswerStatus item={item} view={view} locked={locked} />
+      ) : locked ? (
+        <TeamDecision item={item} view={view} />
+      ) : (
+        <VoteStatus view={view} />
+      )}
     </div>
+  );
+}
+
+/** First-answer question: one tap from any phone answers for the team and closes the question. */
+function FirstAnswerStatus({ item, view, locked }: { item: Question; view: TeamView; locked: boolean }) {
+  const { t } = useTranslation();
+  if (!locked) {
+    return (
+      <div className="text-center text-sm" data-testid="first-answer-hint">
+        <p className="font-semibold text-gold-300">⚡ {t("play.firstAnswerHint")}</p>
+        {item.wrongPenalty ? <p className="mt-1 text-ink-400">{t("play.wrongCosts", { points: item.wrongPenalty })}</p> : null}
+      </div>
+    );
+  }
+  const first = view.first;
+  if (first && first.teamId === view.team.id) return <TeamDecision item={item} view={view} />;
+  const other = first ? view.teams.find((tm) => tm.id === first.teamId) : undefined;
+  return (
+    <p className="rounded-xl bg-white/5 py-3 text-center text-ink-200" data-testid="first-answer-other">
+      {other ? t("play.otherAnsweredFirst", { team: other.name }) : t("play.noAnswerGiven")}
+    </p>
   );
 }
 
@@ -226,7 +253,7 @@ export function TeamDecision({ item, view }: { item: Question; view: TeamView })
         {format(item, a.value)} {text(item.unit)}
       </p>
       <p className="text-sm text-emerald-200/80">
-        {a.tieBreak ? t("play.tieBreakDrawn") : t("play.voteSummary", { votes: a.votes, total: a.totalVotes })}
+        {item.firstAnswer ? t("play.youAnsweredFirst") : a.tieBreak ? t("play.tieBreakDrawn") : t("play.voteSummary", { votes: a.votes, total: a.totalVotes })}
       </p>
     </div>
   );

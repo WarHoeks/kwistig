@@ -1,12 +1,19 @@
 import { useTranslation } from "react-i18next";
-import type { PublicMedia, Step, TimerState } from "@kwistig/shared";
+import type { BuzzState, PublicMedia, Step, TimerState } from "@kwistig/shared";
 import { useNow } from "../../lib/socket";
 import { RevealImage } from "./RevealImage";
 
-/** How far an image's reveal effect has progressed (0–1), from the server timer. */
-export function useRevealProgress(step: Step | null, timer: TimerState | null, clockOffset: number): number {
+/**
+ * How far an image's reveal effect has progressed (0–1), from the server timer.
+ * While a buzzing team answers, the timer is paused and the effect holds.
+ */
+export function useRevealProgress(step: Step | null, timer: TimerState | null, clockOffset: number, buzz?: BuzzState | null): number {
   const now = useNow(step === "answering" && !!timer, 100);
   if (step === "locked" || step === "revealed") return 1;
+  const paused = buzz?.paused;
+  if (step === "answering" && !timer && paused && paused.durationMs > 0) {
+    return Math.min(1, Math.max(0, 1 - paused.remainingMs / paused.durationMs));
+  }
   if (step !== "answering" || !timer || timer.durationMs <= 0) return 0;
   const elapsed = now + clockOffset - (timer.endsAt - timer.durationMs);
   return Math.min(1, Math.max(0, elapsed / timer.durationMs));

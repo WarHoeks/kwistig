@@ -52,13 +52,18 @@ function MediaControls({ view }: { view: HostView }) {
   );
 }
 
-/** Buzzer: who pressed first, and the host's verdict. Wrong reopens the buzzer for the others. */
+/** Buzzer: who pressed first, and the host's verdict. Wrong reopens the buzzer for the others, or ends a one-chance question. */
 function BuzzerHost({ view }: { view: HostView }) {
   const { t } = useTranslation();
   const { send } = useHost();
   const b = view.buzz;
   const team = b?.current ? view.teamsDetail.find((tm) => tm.id === b.current) : undefined;
   const out = view.teamsDetail.filter((tm) => b?.lockedOut.includes(tm.id));
+  const q = view.fullItem?.kind === "question" && view.fullItem.answerType === "buzzer" ? view.fullItem : undefined;
+  const rules = [
+    q?.wrongPenalty ? t("host.buzzWrongCosts", { points: q.wrongPenalty }) : null,
+    q?.secondChance === false ? t("host.buzzOneChance") : null,
+  ].filter(Boolean);
   return (
     <section className="card space-y-3 p-4" data-testid="host-buzzer">
       {team ? (
@@ -82,6 +87,7 @@ function BuzzerHost({ view }: { view: HostView }) {
       ) : (
         <p className="animate-pulse text-lg font-semibold text-gold-300">🔔 {t("host.waitingForBuzz")}</p>
       )}
+      {rules.length > 0 && <p className="text-sm text-ink-400">{rules.join(" ")}</p>}
       {out.length > 0 && <p className="text-sm text-ink-400">{t("host.buzzOut", { teams: out.map((tm) => tm.name).join(", ") })}</p>}
     </section>
   );
